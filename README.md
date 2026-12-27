@@ -10,10 +10,14 @@
 
 ### `$ ./activity.sh`
 
-<img src="https://streak-stats.demolab.com?user=USERNAME&theme=github-dark-blue&hide_border=true&ring=3FB950&fire=3FB950&currStreakLabel=3FB950" alt="streak">
+<img src="https://streak-stats.demolab.com?user=Syntax-Larp&theme=github-dark-blue&hide_border=true&ring=3FB950&fire=3FB950&currStreakLabel=3FB950" alt="streak">
 
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=USERNAME&bg_color=0d1117&color=3fb950&line=3fb950&point=ffffff&area=true&hide_border=true" alt="activity graph" width="100%">
+<img src="https://github-readme-activity-graph.vercel.app/graph?username=Syntax-Larp&bg_color=0d1117&color=3fb950&line=3fb950&point=ffffff&area=true&hide_border=true" alt="activity graph" width="100%">
 
-<img src="./radar.svg" alt="contribution radar" width="100%">
+### `$ ./kepin --board-chip`
+
+<img src="./kepin-board-chip.svg" alt="Kepin Board Chip" width="100%">
+
+<sub>board chip di-update otomatis tiap hari via GitHub Actions · built with OpenCode + Termux</sub>
 
 </div>
