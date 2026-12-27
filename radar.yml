@@ -1,0 +1,63 @@
+name: radar
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bikin radar.svg
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_USER: ${{ github.repository_owner }}
+        run: |
+          python3 - <<'PY'
+          import json, math, os, random, urllib.request
+
+          def fetch():
+              q = 'query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{contributionCount weekday}}}}}}'
+              body = json.dumps({"query": q, "variables": {"u": os.environ["GH_USER"]}}).encode()
+              req = urllib.request.Request("https://api.github.com/graphql", body,
+                  {"Authorization": "bearer " + os.environ["GH_TOKEN"]})
+              d = json.load(urllib.request.urlopen(req))
+              return d["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+
+          cal = fetch()
+          W, H, cx, cy, T = 860, 460, 430, 230, 6
+          o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="monospace" font-size="14">',
+               f'<rect width="{W}" height="{H}" rx="12" fill="#0d1117"/>']
+          for r in (60, 100, 140, 180, 215):
+              o.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#1f6f35" opacity="0.5"/>')
+          o.append(f'<path d="M{cx-215} {cy}H{cx+215}M{cx} {cy-215}V{cy+215}" stroke="#1f6f35" opacity="0.4"/>')
+          # sinar radar
+          for i in range(30):
+              a = math.radians(-90 - i * 1.5)
+              o.append(f'<line x1="{cx}" y1="{cy}" x2="{cx+215*math.cos(a):.1f}" y2="{cy+215*math.sin(a):.1f}" stroke="#3fb950" stroke-width="5" opacity="{0.5*(1-i/30):.2f}">'
+                       f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="{T}s" repeatCount="indefinite"/></line>')
+          weeks = cal["weeks"]
+          for w, week in enumerate(weeks):
+              f = w / len(weeks)
+              a = math.radians(f * 360 - 90)
+              for day in week["contributionDays"]:
+                  n = day["contributionCount"]
+                  r = 60 + day["weekday"] * 25
+                  x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+                  size = 1.2 if n == 0 else min(2.5 + n * 0.4, 5.5)
+                  color = "#30363d" if n == 0 else "#56d364"
+                  anim = "" if n == 0 else f'<animate attributeName="opacity" values="1;0.35;1" keyTimes="0;0.6;1" dur="{T}s" begin="{f*T-T:.2f}s" repeatCount="indefinite"/>'
+                  o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{size:.1f}" fill="{color}">{anim}</circle>')
+          o.append('<text x="24" y="32" fill="#3fb950">$ ./scan --contributions</text>')
+          o.append(f'<text x="24" y="{H-24}" fill="#c9d1d9">signal detected: {cal["totalContributions"]}</text>')
+          o.append('</svg>')
+          open("radar.svg", "w").write("".join(o))
+          PY
+      - name: Simpan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add radar.svg
+          git diff --cached --quiet || (git commit -m "update radar" && git push)
